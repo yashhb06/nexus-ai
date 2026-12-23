@@ -1,0 +1,22 @@
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q --import-mode=importlib"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["frontend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC", "S"]
+ignore = ["S101", "S105", "S106", "S608"]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/tests/*" = ["S", "B"]
+"backend/app/services/llm_mock.py" = ["E501"]
+"backend/app/agent/prompts.py" = ["E501"]
+"backend/app/db/migrations/*" = ["E501"]
+"backend/app/guardrails/injection.py" = ["E501"]
+"scripts/dev.py" = ["S310", "S603", "S607"]  # fixed local commands and URLs

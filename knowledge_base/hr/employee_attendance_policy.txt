@@ -1,0 +1,24 @@
+---
+title: Employee Attendance Policy
+department: HR
+category: Attendance
+version: "1.2"
+effective_date: 2026-01-01
+---
+
+> Fictional demonstration policy. Nexus Demo Corp is not a real organisation and this is not the policy of any real company.
+
+1. Working Hours
+The standard working week is 40 hours, Monday to Friday. Core hours are 10:00 to 16:00. Employees can start between 08:00 and 10:00 with their manager's agreement and should take a lunch break of at least 45 minutes.
+
+2. Recording Attendance
+Attendance is recorded by badge entry at the office and by VPN sign-in on work-from-home days. Corrections to attendance records must be requested within 7 days.
+
+3. Late Arrival
+Arriving after 10:15 without notice counts as a late arrival. After 3 late arrivals in a calendar month, the manager holds an informal conversation with the employee. Repeated lateness may be handled under the Workplace Conduct Policy.
+
+4. Unplanned Absence
+Employees who cannot come to work should tell their manager before 10:00. An absence of 3 consecutive working days without contact is treated as unauthorised absence, and HR will try to reach the employee and their emergency contact.
+
+5. Overtime and Compensatory Time
+Overtime must be approved by the manager in advance. Approved weekend work earns compensatory time off on a one-to-one basis, to be used within 60 days.

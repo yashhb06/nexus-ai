@@ -1,0 +1,106 @@
+# docker compose up --build
+# Create .env first: python scripts/setup_env.py
+
+name: nexus-ai
+
+x-python-health: &python-health
+  interval: 10s
+  timeout: 6s
+  retries: 12
+  start_period: 20s
+
+# The running backend never receives the admin or MCP database credentials.
+x-backend-env: &backend-env
+  ENVIRONMENT: ${ENVIRONMENT:-development}
+  DATABASE_URL: postgresql+psycopg://nexus_app:${APP_DB_PASSWORD:?missing}@postgres:5432/nexus
+  SECRET_KEY: ${SECRET_KEY:?missing}
+  MCP_SIGNING_KEY: ${MCP_SIGNING_KEY:?missing}
+  MCP_SERVER_URL: http://mcp:8001/mcp
+  LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+  LLM_MODEL: ${LLM_MODEL:-claude-opus-5-6}
+  LLM_ROUTER_MODEL: ${LLM_ROUTER_MODEL:-}
+  EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-fastembed}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
+  CHUNK_SIZE_TOKENS: ${CHUNK_SIZE_TOKENS:-700}
+  CHUNK_OVERLAP_TOKENS: ${CHUNK_OVERLAP_TOKENS:-100}
+  RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-5}
+  ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: nexus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/setup_env.py first}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d nexus"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Runs once per start: migrations, roles, demo data and document indexing. Repeating it is safe.
+  migrate:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    image: nexus-ai-backend
+    command: >
+      sh -c "python scripts/bootstrap_database.py &&
+             python scripts/seed_database.py &&
+             python scripts/ingest_documents.py"
+    environment:
+      <<: *backend-env
+      ADMIN_DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@postgres:5432/nexus
+      MCP_DATABASE_URL: postgresql+psycopg://nexus_mcp_reader:${MCP_READER_DB_PASSWORD:?missing}@postgres:5432/nexus
+      MCP_WRITE_DATABASE_URL: postgresql+psycopg://nexus_mcp_writer:${MCP_WRITER_DB_PASSWORD:?missing}@postgres:5432/nexus
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?missing}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  mcp:
+    build: { context: ., dockerfile: mcp_server/Dockerfile }
+    environment:
+      MCP_DATABASE_URL: postgresql+psycopg://nexus_mcp_reader:${MCP_READER_DB_PASSWORD:?missing}@postgres:5432/nexus
+      MCP_WRITE_DATABASE_URL: postgresql+psycopg://nexus_mcp_writer:${MCP_WRITER_DB_PASSWORD:?missing}@postgres:5432/nexus
+      MCP_SIGNING_KEY: ${MCP_SIGNING_KEY:?missing}
+      MCP_HOST: 0.0.0.0
+      MCP_ALLOWED_HOSTS: mcp:*,127.0.0.1:*
+    healthcheck:
+      <<: *python-health
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8001/health', timeout=5)"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    restart: unless-stopped
+    # Not published: only the backend can reach it.
+
+  backend:
+    image: nexus-ai-backend
+    build: { context: ., dockerfile: backend/Dockerfile }
+    environment:
+      <<: *backend-env
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      <<: *python-health
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/ready', timeout=5)"]
+    depends_on:
+      mcp: { condition: service_healthy }
+    restart: unless-stopped
+
+  frontend:
+    build: { context: frontend }
+    ports: ["127.0.0.1:3000:3000"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/login"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      backend: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

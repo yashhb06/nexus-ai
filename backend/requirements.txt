@@ -1,0 +1,20 @@
+# Runtime dependencies shared by the backend and the MCP server.
+alembic==1.20.1
+anthropic==2.25.0
+argon2-cffi==25.1.0
+fastapi==0.168.4
+fastembed==0.10.0
+httpx2==2.18.1
+langgraph==1.3.6
+mcp==2.4.1
+pgvector==0.5.1
+psycopg[binary]==3.3.10
+pydantic-settings==2.16.4
+pydantic==2.14.4
+pyjwt==2.15.1
+pypdf==7.4.2
+python-docx==1.2.0
+python-dotenv==1.2.4
+pyyaml==6.0.5
+sqlalchemy==2.1.10
+uvicorn==0.58.0

@@ -1,0 +1,27 @@
+---
+title: Software Installation Policy
+department: IT
+category: Software
+version: "1.5"
+effective_date: 2026-02-15
+---
+
+> Fictional demonstration policy. Nexus Demo Corp is not a real organisation and this is not the policy of any real company.
+
+1. Approved Software
+Employees can install any application listed in the company software catalogue without further approval. The catalogue includes office tools, browsers, development tools and design tools.
+
+2. Requesting New Software
+Software that is not in the catalogue needs a Software support ticket stating the product, the business reason and the licence cost. IT and Security review requests within 5 working days. Licences costing more than INR 25,000 per year also need approval from the department head.
+
+3. Prohibited Software
+Pirated software, peer-to-peer file sharing tools, cryptocurrency miners and unapproved remote control tools must not be installed on company devices.
+
+4. Administrator Rights
+Standard accounts do not have administrator rights. Developers can request temporary administrator rights for up to 8 hours through a Software support ticket.
+
+5. Updates
+Security updates are installed automatically. Employees can postpone a restart for up to 3 days.
+
+6. Browser Extensions and AI Tools
+Only browser extensions and AI tools from the software catalogue can be used with company data.

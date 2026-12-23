@@ -1,0 +1,14 @@
+.env
+.venv/
+.dev-data/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+playwright-report/
+test-results/
+pip.log

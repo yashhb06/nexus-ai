@@ -1,0 +1,15 @@
+.git
+.env
+.venv
+.dev-data
+**/__pycache__
+**/node_modules
+**/.next
+**/.pytest_cache
+**/.ruff_cache
+**/test-results
+**/playwright-report
+docs
+backend/tests
+!backend/tests/evaluation/cases.py
+knowledge_base/_source
