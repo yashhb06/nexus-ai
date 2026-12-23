@@ -6,7 +6,7 @@ NEXUS AI is an HR and IT helpdesk that employees can type or speak to. It answer
 
 ![Dashboard](docs/screenshots/overview.png)
 
-**[Watch the 5-minute demo video](#27-demo-video)**
+**[5-minute demo video](#27-demo-video)**
 
 > **Status.** This is a demonstration project with fictional people and policies. It runs locally and its tests pass, but **two things have not been exercised yet: a live Claude model and the Docker images.** All results below come from the built-in rule-based stand-in for the language model. See [Test results](#22-test-results) and [Known limitations](#24-known-limitations).
 
@@ -331,9 +331,9 @@ The full threat list and the limits of each control are in [docs/security.md](do
 
 ## 27. Demo video
 
-[![Watch the demo video](docs/screenshots/demo-video.png)](docs/nexus-ai-demo.mp4)
+[![Watch the demo video](docs/screenshots/demo-video.png)](https://github.com/yashhb06/nexus-ai/raw/main/docs/nexus-ai-demo.mp4)
 
-Select the image to open the video (5 minutes, with subtitles). It shows the app running in demo mode, with the rule-based stand-in instead of Claude. The narration is a synthesised voice.
+Select the image to download the video (5 minutes, 9 MB, with subtitles). It shows the app running in demo mode, with the rule-based stand-in instead of Claude. The narration is a synthesised voice.
 
 | Time | What it shows |
 |---|---|
