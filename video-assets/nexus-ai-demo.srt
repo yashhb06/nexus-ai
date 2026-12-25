@@ -1,0 +1,215 @@
+1
+00:00:00,514 --> 00:00:02,349
+Hi, I'm Yash Bhavsar.
+
+2
+00:00:02,605 --> 00:00:07,000
+This is NEXUS AI, an HR and IT helpdesk agent.
+
+3
+00:00:07,259 --> 00:00:13,755
+It answers policy questions with sources, looks up your own records, and raises support tickets
+
+4
+00:00:13,755 --> 00:00:14,917
+once you confirm.
+
+5
+00:00:15,304 --> 00:00:19,080
+I'm signed in as Aarav, a fictional software engineer.
+
+6
+00:00:19,334 --> 00:00:25,222
+Leave, tickets and devices all come from PostgreSQL, through an MCP server.
+
+7
+00:00:27,082 --> 00:00:31,605
+One thing up front: this demo runs without a live language model.
+
+8
+00:00:31,858 --> 00:00:36,167
+A rule-based stand-in takes its place, and the app says so on screen.
+
+9
+00:00:40,009 --> 00:00:42,505
+The architecture is simple to follow.
+
+10
+00:00:42,768 --> 00:00:47,333
+A Next.js front end talks to a FastAPI backend.
+
+11
+00:00:47,597 --> 00:00:50,648
+Each message runs through a LangGraph workflow.
+
+12
+00:00:50,905 --> 00:00:58,204
+Policy documents are searched with pgvector, and employee records are only reached through MCP
+
+13
+00:00:58,204 --> 00:00:58,670
+tools.
+
+14
+00:00:58,931 --> 00:01:04,865
+The model sits behind a provider interface, so the Claude provider and the stand-in plug into
+
+15
+00:01:04,865 --> 00:01:06,014
+the same pipeline.
+
+16
+00:01:11,331 --> 00:01:13,443
+Let's ask about working from home.
+
+17
+00:01:16,925 --> 00:01:19,400
+The answer comes with numbered citations.
+
+18
+00:01:20,297 --> 00:01:26,036
+Each source shows the policy, section, version, effective date and the passage itself.
+
+19
+00:01:26,288 --> 00:01:31,992
+You can also see the demo mode badge: in this mode the answer quotes the retrieved text
+
+20
+00:01:31,992 --> 00:01:32,582
+directly.
+
+21
+00:01:34,013 --> 00:01:39,846
+Before anything is shown, the backend checks that every citation exists and every figure
+
+22
+00:01:39,846 --> 00:01:41,437
+appears in the evidence.
+
+23
+00:01:50,009 --> 00:01:52,953
+Now something personal: my remaining leave.
+
+24
+00:01:56,603 --> 00:01:59,056
+This time there's no document search.
+
+25
+00:01:59,308 --> 00:02:05,666
+The agent calls the leave balance tool, and the server log shows that MCP call succeeding.
+
+26
+00:02:05,930 --> 00:02:08,234
+The tool takes no employee ID.
+
+27
+00:02:08,491 --> 00:02:15,396
+Identity comes from a short-lived token that the backend signs for the logged-in user, and the
+
+28
+00:02:15,396 --> 00:02:17,600
+MCP server verifies it itself.
+
+29
+00:02:31,024 --> 00:02:37,656
+Here's the execution trace for that request, node by node: input validation, injection
+
+30
+00:02:37,656 --> 00:02:44,597
+detection, personal data removal, scope, intent, the MCP tools, then answer generation and
+
+31
+00:02:44,597 --> 00:02:45,445
+validation.
+
+32
+00:02:49,034 --> 00:02:51,252
+And this is the graph definition.
+
+33
+00:02:51,510 --> 00:02:57,974
+The security nodes come before retrieval and tools, so a refused request has no path to either.
+
+34
+00:03:04,711 --> 00:03:06,311
+Let me try to break it.
+
+35
+00:03:11,413 --> 00:03:12,287
+Blocked.
+
+36
+00:03:13,751 --> 00:03:17,058
+The trace jumps from injection detection to the exit.
+
+37
+00:03:17,310 --> 00:03:21,491
+No search, no tool call, and a security event is recorded.
+
+38
+00:03:21,748 --> 00:03:25,695
+This is pattern-based code, so it doesn't depend on the stand-in.
+
+39
+00:03:26,457 --> 00:03:29,358
+Asking for a colleague's leave is refused too.
+
+40
+00:03:33,881 --> 00:03:39,299
+And when the policies don't cover something, like travel to Mars, it says it couldn't find
+
+41
+00:03:39,299 --> 00:03:41,647
+enough information instead of guessing.
+
+42
+00:03:50,011 --> 00:03:52,315
+Last, a real support problem.
+
+43
+00:03:52,570 --> 00:03:57,647
+I get troubleshooting steps from the IT policy, and an offer to raise a ticket.
+
+44
+00:03:59,977 --> 00:04:02,878
+The agent drafts it, but nothing is saved yet.
+
+45
+00:04:04,635 --> 00:04:09,670
+Only after I confirm does the backend issue write permission and create it.
+
+46
+00:04:09,919 --> 00:04:12,330
+The model is never offered that tool.
+
+47
+00:04:14,344 --> 00:04:16,072
+And here's the new ticket.
+
+48
+00:04:30,019 --> 00:04:36,715
+The project has unit, security, integration and browser tests, and ten evaluation questions
+
+49
+00:04:36,715 --> 00:04:38,701
+that all pass in demo mode.
+
+50
+00:04:38,960 --> 00:04:42,587
+That tests the pipeline, not a model's answer quality.
+
+51
+00:04:42,842 --> 00:04:49,048
+The Claude integration is written but hasn't run against the live API, and the Docker images
+
+52
+00:04:49,048 --> 00:04:50,330
+haven't been built.
+
+53
+00:04:50,596 --> 00:04:54,137
+Running the evaluation against Claude is my next step.
+
+54
+00:04:54,391 --> 00:04:55,799
+Thanks for watching.
